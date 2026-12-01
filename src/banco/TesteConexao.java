@@ -1,3 +1,4 @@
+
 package banco;
 
 import java.sql.Connection;
@@ -7,20 +8,30 @@ public class TesteConexao {
 
     public static void main(String[] args) {
 
-        // Testa a conexão com o banco
+        System.out.println("=== TESTE DE CONEXAO ===");
+
+        boolean conectado = Conexao.testarConexao();
+
+        if (!conectado) {
+            System.out.println("Nao foi possivel continuar.");
+            return;
+        }
+
+        Conexao.verificarVersao();
+
+        System.out.println("\n=== TESTE DO BANCO DO JOGO ===");
+
         try (Connection conexao = Conexao.conectar()) {
 
-            // Verifica se a conexão foi realizada
             if (conexao != null) {
+                System.out.println("Banco professor_rogerio conectado!");
                 System.out.println("Teste concluido!");
             } else {
-                System.out.println("Falha no teste!");
+                System.out.println("Falha ao conectar ao banco do jogo!");
             }
 
         } catch (SQLException e) {
-
-            // Exibe possíveis erros
-            System.out.println("Erro ao fechar a conexao: " + e.getMessage());
+            System.out.println("Erro: " + e.getMessage());
         }
     }
 }

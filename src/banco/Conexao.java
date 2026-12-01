@@ -10,7 +10,7 @@ import java.util.Properties;
 
 public class Conexao {
 
-    public static Connection conectar() {
+    private static Properties carregarConfiguracoes() {
 
         Properties propriedades = new Properties();
 
@@ -18,10 +18,20 @@ public class Conexao {
                 new FileInputStream("config.properties")) {
 
             propriedades.load(arquivo);
+            return propriedades;
 
         } catch (IOException e) {
             System.out.println("Erro ao carregar as configuracoes: "
                     + e.getMessage());
+            return null;
+        }
+    }
+
+    public static Connection conectar() {
+
+        Properties propriedades = carregarConfiguracoes();
+
+        if (propriedades == null) {
             return null;
         }
 
@@ -35,17 +45,79 @@ public class Conexao {
         }
 
         try {
-
             Connection conexao =
                     DriverManager.getConnection(url, usuario, senha);
 
-            System.out.println("Conexao realizada com sucesso!");
+            System.out.println("Conexao com o banco realizada com sucesso!");
 
             return conexao;
 
         } catch (SQLException e) {
             System.out.println("Erro ao conectar: " + e.getMessage());
             return null;
+        }
+    }
+
+    public static Connection conectarServidor() {
+
+        Properties propriedades = carregarConfiguracoes();
+
+        if (propriedades == null) {
+            return null;
+        }
+
+        String url = propriedades.getProperty("URL_SERVIDOR");
+        String usuario = propriedades.getProperty("USUARIO");
+        String senha = propriedades.getProperty("SENHA");
+
+        if (url == null || usuario == null || senha == null) {
+            System.out.println("Configuracoes do servidor incompletas.");
+            return null;
+        }
+
+        try {
+            return DriverManager.getConnection(url, usuario, senha);
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao conectar ao MySQL: "
+                    + e.getMessage());
+            return null;
+        }
+    }
+
+    public static boolean testarConexao() {
+
+        try (Connection conexao = conectarServidor()) {
+
+            if (conexao == null) {
+                return false;
+            }
+
+            System.out.println("Conexao com MySQL estabelecida!");
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Falha na conexao com MySQL: "
+                    + e.getMessage());
+            return false;
+        }
+    }
+
+    public static void verificarVersao() {
+
+        try (Connection conexao = conectarServidor()) {
+
+            if (conexao == null) {
+                return;
+            }
+
+            String versao = conexao.getMetaData()
+                    .getDatabaseProductVersion();
+
+            System.out.println("Versao do MySQL: " + versao);
+
+        } catch (SQLException e) {
+            System.out.println("Nao foi possivel verificar a versao.");
         }
     }
 }
