@@ -27,3 +27,7 @@ replay_pid*
 
 # Configuracoes locais e credenciais
 config.properties
+
+
+!lib/
+!lib/mysql-connector-j-26.10.0.jar

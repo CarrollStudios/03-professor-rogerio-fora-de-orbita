@@ -83,3 +83,19 @@ O banco é composto por sete tabelas:
 ### 🔗 Relacionamentos
 
 As tabelas se relacionam por meio de chaves estrangeiras
+
+
+## Requisitos
+
+- MySQL Server.
+- MySQL Connector/J 26.10.0 (`lib/mysql-connector-j-26.10.0.jar`).
+
+## Configuração
+
+Utilize o arquivo `config.properties.example` como modelo e crie um `config.properties` na raiz do projeto, preenchendo suas credenciais do MySQL.
+
+## Inicialização
+
+A classe `banco.TesteInicializador` verifica a conexão, a existência do banco `professor_rogerio` e suas sete tabelas, solicitando autorização para criar o que estiver faltando.
+
+Os dados iniciais são cadastrados pelo método `cadastrarDadosIniciais()` da classe `InicializadorBanco`.
